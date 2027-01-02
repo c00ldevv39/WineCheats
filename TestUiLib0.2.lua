@@ -189,28 +189,28 @@ function Rayfield.CreateWindow(self, settings)
     end 
 	pcall(applyIntro, Window)
 	pcall(applyKeybind, Window)
-    task.spawn(function()
-    task.wait(1)
+local Transparency = 0.5
 
-    local function ApplyTransparency(v)
-        if v:IsA("GuiObject") then
-            v.BackgroundTransparency = math.max(v.BackgroundTransparency, 0.5)
-        end
+local function ApplyTransparency(v)
+    if not v:IsA("GuiObject") then return end
 
-        if v:IsA("ImageLabel") or v:IsA("ImageButton") then
-            v.ImageTransparency = math.max(v.ImageTransparency, 0.5)
+    local function Update()
+        if v.BackgroundTransparency < Transparency then
+            v.BackgroundTransparency = Transparency
         end
     end
 
-    ApplyTransparency(Window.main)
+    Update()
+    v:GetPropertyChangedSignal("BackgroundTransparency"):Connect(Update)
+end
 
-    for _, v in ipairs(Window.main:GetDescendants()) do
-        ApplyTransparency(v)
-    end
+ApplyTransparency(Window.main)
 
-    Window.main.DescendantAdded:Connect(ApplyTransparency)
-end)
+for _, v in ipairs(Window.main:GetDescendants()) do
+    ApplyTransparency(v)
+end
 
+Window.main.DescendantAdded:Connect(ApplyTransparency)
 	local _CreateTab = Window.CreateTab
 	if _CreateTab then
 		function Window.CreateTab(w, tabSettings)
