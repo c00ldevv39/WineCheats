@@ -178,6 +178,15 @@ end
 local _CreateWindow = Rayfield.CreateWindow
 function Rayfield.CreateWindow(self, settings)
 	local Window = _CreateWindow(self, settings)
+    Window.main.BackgroundTransparency = 0.3
+
+    for _, v in ipairs(Window.main:GetDescendants()) do
+        if v:IsA("GuiObject") then
+            v.BackgroundTransparency = math.max(
+               v.BackgroundTransparency, 0.3
+            )
+        end
+    end 
 	pcall(applyIntro, Window)
 	pcall(applyKeybind, Window)
 
